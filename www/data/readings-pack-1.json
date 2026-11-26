@@ -1,0 +1,424 @@
+{
+ "app": "so-tu-toeic-readings",
+ "version": 1,
+ "id": "p1",
+ "name": "Gói 1: 16 bài đọc theo chủ đề TOEIC",
+ "readings": [
+  {
+   "id": "p1-01",
+   "pack": "p1",
+   "topic": "Computers and the Internet",
+   "format": "Thông báo",
+   "level": "B1",
+   "title": "IT Notice: System Upgrade This Weekend",
+   "paras": [
+    {
+     "en": "This weekend, the IT department will upgrade the company network. All servers will shut down at 8 p.m. on Friday, and you will not be able to access your e-mail or shared files until Sunday afternoon.",
+     "vi": "Cuối tuần này, phòng IT sẽ nâng cấp mạng của công ty. Tất cả máy chủ sẽ tắt lúc 8 giờ tối thứ Sáu, và bạn sẽ không thể truy cập email hay các tệp dùng chung cho đến chiều Chủ nhật."
+    },
+    {
+     "en": "Before you leave on Friday, please delete any duplicate files from the shared drive. We have allocated more storage to each team, but space is still limited, and old copies make it harder to search for the documents you need.",
+     "vi": "Trước khi về vào thứ Sáu, vui lòng xoá các tệp trùng lặp trên ổ dùng chung. Chúng tôi đã phân bổ thêm dung lượng cho mỗi nhóm, nhưng chỗ trống vẫn có hạn, và các bản sao cũ khiến việc tìm tài liệu bạn cần khó khăn hơn."
+    },
+    {
+     "en": "The new software is compatible with all company laptops. However, if your screen displays a warning message after the upgrade, do not ignore it. A small problem today can lead to a complete system failure later.",
+     "vi": "Phần mềm mới tương thích với tất cả máy tính xách tay của công ty. Tuy nhiên, nếu màn hình hiển thị thông báo cảnh báo sau khi nâng cấp, đừng bỏ qua. Một lỗi nhỏ hôm nay có thể dẫn đến sự cố hỏng toàn bộ hệ thống sau này."
+    },
+    {
+     "en": "If you cannot figure out how to fix a problem on your own, contact the help desk at extension 204. A technician will reply within one hour during business hours.",
+     "vi": "Nếu không tự tìm ra cách khắc phục sự cố, hãy liên hệ bộ phận hỗ trợ theo số máy lẻ 204. Kỹ thuật viên sẽ phản hồi trong vòng một giờ trong giờ làm việc."
+    }
+   ]
+  },
+  {
+   "id": "p1-02",
+   "pack": "p1",
+   "topic": "Office Technology",
+   "format": "Bản ghi nhớ",
+   "level": "B1",
+   "title": "Memo: Choosing a New Printer",
+   "paras": [
+    {
+     "en": "To all department heads: as part of our cost reduction initiative, we are replacing the old printers on the third floor. Ms. Lee, who is in charge of office equipment, has compared offers from three different providers.",
+     "vi": "Gửi tất cả trưởng phòng: trong khuôn khổ sáng kiến cắt giảm chi phí, chúng tôi sẽ thay các máy in cũ ở tầng ba. Chị Lee, người phụ trách thiết bị văn phòng, đã so sánh báo giá của ba nhà cung cấp khác nhau."
+    },
+    {
+     "en": "The model she recommends is affordable and durable, and it has the capacity to print up to 5,000 pages a month. Because it is physically smaller than our current machines, it will also free up space near the copy room.",
+     "vi": "Mẫu máy chị ấy đề xuất có giá phải chăng và bền, có công suất in tới 5.000 trang mỗi tháng. Vì kích thước thực tế nhỏ hơn các máy hiện tại, nó cũng giúp trống thêm chỗ gần phòng photocopy."
+    },
+    {
+     "en": "Paper jams have been a recurring problem with the old printers. The new provider has promised to send a technician as needed, at no extra cost, during the first year.",
+     "vi": "Kẹt giấy là sự cố lặp đi lặp lại với các máy in cũ. Nhà cung cấp mới đã hứa cử kỹ thuật viên đến khi cần, không tính thêm phí, trong năm đầu tiên."
+    },
+    {
+     "en": "To help us stay on top of costs, each department should check its stock of toner and paper every Friday and report it to Ms. Lee before ordering more.",
+     "vi": "Để giúp chúng ta kiểm soát tốt chi phí, mỗi phòng nên kiểm tra lượng mực và giấy còn trong kho vào mỗi thứ Sáu và báo cho chị Lee trước khi đặt thêm."
+    }
+   ]
+  },
+  {
+   "id": "p1-03",
+   "pack": "p1",
+   "topic": "Office Procedures",
+   "format": "Bài báo nội bộ",
+   "level": "B1+",
+   "title": "Updating the Office Dress Code",
+   "paras": [
+    {
+     "en": "Last month, the management team decided that the company's dress code was outdated. Many employees said they felt more comfortable dressing casually, especially on days without client meetings.",
+     "vi": "Tháng trước, ban quản lý nhận thấy quy định trang phục của công ty đã lỗi thời. Nhiều nhân viên cho biết họ thấy thoải mái hơn khi ăn mặc giản dị, đặc biệt vào những ngày không gặp khách hàng."
+    },
+    {
+     "en": "The new policy allows casual clothes from Monday to Thursday. On Fridays, when the company often brings in clients for presentations, staff are expected to wear business clothes. Shoes made of rubber, such as sandals, are still not allowed in the factory, where workers may be exposed to heavy tools.",
+     "vi": "Chính sách mới cho phép mặc trang phục thường ngày từ thứ Hai đến thứ Năm. Vào thứ Sáu, khi công ty thường mời khách hàng đến dự thuyết trình, nhân viên phải mặc trang phục công sở. Giày làm bằng cao su như dép xăng-đan vẫn không được phép mang trong nhà xưởng, nơi công nhân có thể tiếp xúc với dụng cụ nặng."
+    },
+    {
+     "en": "Managers explained the changes verbally at the weekly meeting, and the HR department sent a written summary to reinforce the message. New employees will get their first glimpse of the policy during orientation, where it is now standard practice to review the dress code on the first day.",
+     "vi": "Các quản lý đã giải thích những thay đổi bằng lời trong cuộc họp hằng tuần, và phòng nhân sự gửi bản tóm tắt bằng văn bản để nhấn mạnh thông điệp. Nhân viên mới sẽ lần đầu biết sơ qua về chính sách trong buổi định hướng, nơi việc giới thiệu quy định trang phục ngay ngày đầu giờ đã thành thông lệ."
+    },
+    {
+     "en": "Staff have expressed their appreciation for the change. If a client asks you about it, do not answer out of habit with the old rules; check the updated handbook first.",
+     "vi": "Nhân viên đã bày tỏ sự cảm kích với thay đổi này. Nếu khách hàng hỏi về điều này, đừng theo thói quen trả lời bằng quy định cũ; hãy xem sổ tay đã cập nhật trước."
+    }
+   ]
+  },
+  {
+   "id": "p1-04",
+   "pack": "p1",
+   "topic": "Electronics",
+   "format": "Bài báo",
+   "level": "B1+",
+   "title": "How Smartphones Changed Small Businesses",
+   "paras": [
+    {
+     "en": "Over the past fifteen years, the popularity of smartphones has caused a revolution in the way small businesses work. A single device can now replace a cash register, a camera, and a filing cabinet.",
+     "vi": "Trong mười lăm năm qua, sự phổ biến của điện thoại thông minh đã tạo nên một cuộc cách mạng trong cách các doanh nghiệp nhỏ vận hành. Giờ đây, một thiết bị duy nhất có thể thay thế máy tính tiền, máy ảnh và tủ đựng hồ sơ."
+    },
+    {
+     "en": "Simple software makes it easy to process payments and store customer records. Owners no longer need advanced skills; even a shopkeeper with little technical knowledge can open an online shop in an afternoon.",
+     "vi": "Các phần mềm đơn giản giúp xử lý thanh toán và lưu trữ hồ sơ khách hàng dễ dàng. Chủ cửa hàng không còn cần kỹ năng chuyên sâu; ngay cả người bán hàng ít hiểu biết về kỹ thuật cũng có thể mở cửa hàng trực tuyến chỉ trong một buổi chiều."
+    },
+    {
+     "en": "Mobile networks also facilitate communication with suppliers. Instead of waiting for a weekly phone call, a café owner can send an order the moment she notices that coffee beans are running low.",
+     "vi": "Mạng di động cũng giúp việc liên lạc với nhà cung cấp thuận tiện hơn. Thay vì đợi cuộc gọi hằng tuần, chủ quán cà phê có thể gửi đơn hàng ngay khi thấy hạt cà phê sắp hết."
+    },
+    {
+     "en": "However, experts warn of a sharp rise in online fraud. Technically, most attacks are simple, so business owners should update their apps regularly and never share passwords by text message.",
+     "vi": "Tuy nhiên, các chuyên gia cảnh báo về sự gia tăng mạnh của lừa đảo trực tuyến. Xét về mặt kỹ thuật, phần lớn các vụ tấn công khá đơn giản, vì vậy chủ doanh nghiệp nên cập nhật ứng dụng thường xuyên và không bao giờ gửi mật khẩu qua tin nhắn."
+    }
+   ]
+  },
+  {
+   "id": "p1-05",
+   "pack": "p1",
+   "topic": "Correspondence",
+   "format": "Email",
+   "level": "B1",
+   "title": "Re: Brochures for the Trade Fair",
+   "paras": [
+    {
+     "en": "Dear Mr. Tanaka, thank you for sending the draft brochure. I have a few comments on the layout before we send it to the printer. Could you revise the second page so that the photos and prices appear side by side?",
+     "vi": "Kính gửi ông Tanaka, cảm ơn ông đã gửi bản nháp tờ quảng cáo. Tôi có vài góp ý về bố cục trước khi chúng ta gửi đi in. Ông có thể chỉnh sửa trang hai để hình ảnh và giá nằm cạnh nhau không?"
+    },
+    {
+     "en": "Please also mention our new delivery service on the back cover. Once the changes are made, send me a final proof beforehand so that I can check it carefully. Any complication at this stage would delay the whole project.",
+     "vi": "Xin ông cũng nhắc đến dịch vụ giao hàng mới của chúng tôi ở bìa sau. Sau khi chỉnh sửa xong, vui lòng gửi trước cho tôi bản in thử cuối cùng để tôi kiểm tra kỹ. Bất kỳ trục trặc nào ở giai đoạn này cũng sẽ làm chậm cả dự án."
+    },
+    {
+     "en": "The printed brochures should be folded and assembled into information packs. Our staff will distribute them to visitors at the trade fair on May 12.",
+     "vi": "Tờ quảng cáo sau khi in cần được gấp lại và đóng thành bộ tài liệu thông tin. Nhân viên của chúng tôi sẽ phát cho khách tham quan tại hội chợ thương mại ngày 12 tháng 5."
+    },
+    {
+     "en": "Since time is short, please send the boxes by express courier rather than regular mail. I look forward to hearing from you. Best regards, Linh Nguyen.",
+     "vi": "Vì thời gian gấp, xin ông gửi các thùng hàng bằng dịch vụ chuyển phát nhanh thay vì thư thường. Tôi mong sớm nhận được hồi âm của ông. Trân trọng, Nguyễn Linh."
+    }
+   ]
+  },
+  {
+   "id": "p1-06",
+   "pack": "p1",
+   "topic": "Applying and Interviewing",
+   "format": "Bài báo",
+   "level": "B1",
+   "title": "Tips for Your Next Job Interview",
+   "paras": [
+    {
+     "en": "Many applicants feel hesitant before an interview, especially if they have been called in for a second meeting. The good news is that confidence can be built through preparation.",
+     "vi": "Nhiều ứng viên cảm thấy do dự trước buổi phỏng vấn, nhất là khi được gọi đến gặp lần thứ hai. Tin tốt là sự tự tin có thể được xây dựng nhờ chuẩn bị."
+    },
+    {
+     "en": "First, research the company and think about how your background matches the job. You do not need to be an expert in everything, but you should be ready to present clear examples of your ability to solve problems.",
+     "vi": "Trước tiên, hãy tìm hiểu về công ty và nghĩ xem lý lịch của bạn phù hợp với công việc ra sao. Bạn không cần là chuyên gia trong mọi việc, nhưng nên sẵn sàng trình bày những ví dụ rõ ràng về khả năng giải quyết vấn đề của mình."
+    },
+    {
+     "en": "During the interview, listen carefully and avoid constantly checking your phone. Answering weakly or saying “I don’t know” too often can leave a poor impression, so take a moment to think before you speak.",
+     "vi": "Trong buổi phỏng vấn, hãy lắng nghe cẩn thận và tránh liên tục xem điện thoại. Trả lời yếu ớt hoặc nói “Tôi không biết” quá thường xuyên có thể để lại ấn tượng không tốt, vì vậy hãy dành một chút thời gian suy nghĩ trước khi nói."
+    },
+    {
+     "en": "Finally, follow up with a short thank-you e-mail within 24 hours. It reminds the interviewer of your name and shows that you are serious about the position you applied for.",
+     "vi": "Cuối cùng, hãy gửi một email cảm ơn ngắn trong vòng 24 giờ. Điều đó nhắc người phỏng vấn nhớ tên bạn và cho thấy bạn nghiêm túc với vị trí đã ứng tuyển."
+    }
+   ]
+  },
+  {
+   "id": "p1-07",
+   "pack": "p1",
+   "topic": "Hiring and Training",
+   "format": "Thông báo",
+   "level": "B1+",
+   "title": "New Mentoring Program for New Employees",
+   "paras": [
+    {
+     "en": "Starting in March, the company will set up a mentoring program for all new staff. Each new employee will be paired with an experienced mentor who will help them keep up with the fast pace of our projects.",
+     "vi": "Bắt đầu từ tháng Ba, công ty sẽ triển khai chương trình cố vấn cho tất cả nhân viên mới. Mỗi nhân viên mới sẽ được ghép cặp với một người cố vấn giàu kinh nghiệm, người sẽ giúp họ theo kịp nhịp độ nhanh của các dự án."
+    },
+    {
+     "en": "Last year, we hired over forty people, but several left within six months. Exit interviews conducted by HR showed that many felt lost after their first week of training.",
+     "vi": "Năm ngoái, chúng tôi đã tuyển hơn bốn mươi người, nhưng vài người đã nghỉ việc trong vòng sáu tháng. Các buổi phỏng vấn khi nghỉ việc do phòng nhân sự thực hiện cho thấy nhiều người cảm thấy lạc lõng sau tuần đào tạo đầu tiên."
+    },
+    {
+     "en": "Mentors will meet their partners every two weeks to make sure they are on track and to update them on changes in procedures. New employees often look up to colleagues who have been here for years, and we hope these relationships will also generate new ideas.",
+     "vi": "Người cố vấn sẽ gặp người mình kèm cặp hai tuần một lần để đảm bảo họ đi đúng hướng và cập nhật cho họ những thay đổi trong quy trình. Nhân viên mới thường ngưỡng mộ những đồng nghiệp đã làm ở đây nhiều năm, và chúng tôi hy vọng các mối quan hệ này cũng sẽ tạo ra ý tưởng mới."
+    },
+    {
+     "en": "Volunteers are welcome. No application will be rejected, but priority will be given to staff with at least three years of experience. The success of the program depends on your support.",
+     "vi": "Chúng tôi hoan nghênh người tình nguyện. Không đơn đăng ký nào bị từ chối, nhưng ưu tiên dành cho nhân viên có ít nhất ba năm kinh nghiệm. Sự thành công của chương trình phụ thuộc vào sự ủng hộ của các bạn."
+    }
+   ]
+  },
+  {
+   "id": "p1-08",
+   "pack": "p1",
+   "topic": "Salaries and Benefits",
+   "format": "Bài báo",
+   "level": "B1+",
+   "title": "How to Ask for a Raise",
+   "paras": [
+    {
+     "en": "Many workers find it difficult to negotiate a raise. Before you speak to your manager, be aware of what other companies pay for similar positions. This gives you a clear basis for your request.",
+     "vi": "Nhiều người lao động thấy khó khi thương lượng tăng lương. Trước khi nói chuyện với quản lý, hãy nắm rõ các công ty khác trả bao nhiêu cho vị trí tương tự. Điều này cho bạn một cơ sở rõ ràng cho đề nghị của mình."
+    },
+    {
+     "en": "Salary is not the only thing to discuss. Benefits such as health insurance, extra holidays, or the chance to work flexibly from home can be just as valuable as a higher wage.",
+     "vi": "Lương không phải điều duy nhất cần bàn. Các phúc lợi như bảo hiểm sức khoẻ, thêm ngày nghỉ hay cơ hội làm việc linh hoạt tại nhà có thể có giá trị không kém mức lương cao hơn."
+    },
+    {
+     "en": "Some companies compensate employees with shares or retirement plans. Find out when you will be eligible for these plans and when your benefits become fully vested, especially if you plan to retire with the company.",
+     "vi": "Một số công ty đãi ngộ nhân viên bằng cổ phần hoặc chương trình hưu trí. Hãy tìm hiểu khi nào bạn đủ điều kiện tham gia và khi nào quyền lợi của bạn được hưởng trọn vẹn, đặc biệt nếu bạn dự định làm ở công ty đến khi nghỉ hưu."
+    },
+    {
+     "en": "Finally, handle the conversation delicately. Stay polite, focus on your results, and give your manager time to consider your request.",
+     "vi": "Cuối cùng, hãy xử lý cuộc trò chuyện một cách khéo léo. Giữ thái độ lịch sự, tập trung vào kết quả công việc và cho quản lý thời gian cân nhắc đề nghị của bạn."
+    }
+   ]
+  },
+  {
+   "id": "p1-09",
+   "pack": "p1",
+   "topic": "Promotions, Pensions, and Awards",
+   "format": "Thông báo",
+   "level": "B1",
+   "title": "Employee of the Year",
+   "paras": [
+    {
+     "en": "We are proud to announce that Ms. Hoa Tran has been named Employee of the Year. In recognition of her achievements, she has also been promoted to regional sales manager.",
+     "vi": "Chúng tôi tự hào thông báo chị Trần Hoa đã được bình chọn là Nhân viên của năm. Để ghi nhận những thành tích của chị, chị cũng đã được thăng chức lên quản lý kinh doanh khu vực."
+    },
+    {
+     "en": "Over the past twelve years, Ms. Tran has contributed to the success of nearly every major project in our Da Nang office. Her dedication and loyal service have earned praise from both colleagues and customers.",
+     "vi": "Trong mười hai năm qua, chị Trần đã đóng góp vào thành công của hầu hết các dự án lớn tại văn phòng Đà Nẵng. Sự tận tâm và gắn bó lâu dài của chị đã nhận được lời khen ngợi từ cả đồng nghiệp lẫn khách hàng."
+    },
+    {
+     "en": "The award is based on merit, not on years of service. Obviously, sales figures are important, but many younger employees look to her for advice, and the committee also considered the value she brings to the whole team.",
+     "vi": "Giải thưởng dựa trên thành tích, không dựa trên số năm công tác. Hiển nhiên doanh số rất quan trọng, nhưng nhiều nhân viên trẻ tìm đến chị để xin lời khuyên, và hội đồng cũng cân nhắc giá trị mà chị mang lại cho cả đội."
+    },
+    {
+     "en": "Please join us at the awards dinner on Friday evening. We look forward to celebrating with all of you.",
+     "vi": "Mời mọi người cùng tham dự buổi tiệc trao giải vào tối thứ Sáu. Chúng tôi mong được ăn mừng cùng tất cả các bạn."
+    }
+   ]
+  },
+  {
+   "id": "p1-10",
+   "pack": "p1",
+   "topic": "Shopping",
+   "format": "Bài báo",
+   "level": "B1",
+   "title": "Why Shoppers Are Changing Their Habits",
+   "paras": [
+    {
+     "en": "Consumer behavior has changed a great deal in recent years. Many shoppers now explore products online before they visit a store, comparing prices to make sure they get a bargain.",
+     "vi": "Hành vi người tiêu dùng đã thay đổi rất nhiều trong những năm gần đây. Nhiều người giờ tìm hiểu sản phẩm trên mạng trước khi đến cửa hàng, so sánh giá để chắc chắn mua được món hời."
+    },
+    {
+     "en": "To follow this trend, a supermarket chain in Ho Chi Minh City has expanded its self-checkout area. Customers can scan each item themselves, which saves time during busy hours.",
+     "vi": "Để theo kịp xu hướng này, một chuỗi siêu thị ở TP. Hồ Chí Minh đã mở rộng khu vực tự thanh toán. Khách hàng có thể tự quét từng món hàng, giúp tiết kiệm thời gian vào giờ cao điểm."
+    },
+    {
+     "en": "The store also focuses on comfort, with wider aisles and places to sit. Managers say shoppers are willing to bear slightly higher prices if the experience is pleasant and the merchandise is well displayed.",
+     "vi": "Cửa hàng cũng chú trọng sự thoải mái, với lối đi rộng hơn và chỗ ngồi nghỉ. Các quản lý cho biết người mua sẵn sàng chịu giá cao hơn một chút nếu trải nghiệm dễ chịu và hàng hoá được trưng bày đẹp."
+    },
+    {
+     "en": "However, some rules are still strictly enforced. A receipt is mandatory for all returns, and items on sale cannot be exchanged.",
+     "vi": "Tuy nhiên, một số quy định vẫn được áp dụng nghiêm ngặt. Hoá đơn là bắt buộc đối với mọi trường hợp trả hàng, và hàng giảm giá không được đổi."
+    }
+   ]
+  },
+  {
+   "id": "p1-11",
+   "pack": "p1",
+   "topic": "Ordering Supplies",
+   "format": "Bản ghi nhớ",
+   "level": "B1+",
+   "title": "Memo: Changing Our Office Supplier",
+   "paras": [
+    {
+     "en": "For the past five years, we have obtained all our stationery from a single supplier. While their service has been smooth, prices have risen steadily, and the quality of some items has not been consistent.",
+     "vi": "Trong năm năm qua, chúng ta mua toàn bộ văn phòng phẩm từ một nhà cung cấp duy nhất. Dù dịch vụ của họ suôn sẻ, giá cả liên tục tăng và chất lượng một số mặt hàng không ổn định."
+    },
+    {
+     "en": "Management has therefore decided to diversify our sources. From next month, paper and printer supplies will come from a local enterprise, while furniture will still be ordered from our current supplier.",
+     "vi": "Vì vậy, ban giám đốc quyết định đa dạng hoá nguồn cung. Từ tháng sau, giấy và vật tư máy in sẽ được mua từ một doanh nghiệp địa phương, còn đồ nội thất vẫn đặt từ nhà cung cấp hiện tại."
+    },
+    {
+     "en": "Essentially, nothing will change for most employees. The online ordering system will function in the same way, and the office manager will maintain a list of approved items.",
+     "vi": "Về cơ bản, hầu hết nhân viên sẽ không thấy gì thay đổi. Hệ thống đặt hàng trực tuyến vẫn hoạt động như cũ, và quản lý văn phòng sẽ duy trì danh sách các mặt hàng được duyệt."
+    },
+    {
+     "en": "Please note that approval from your department head is now a prerequisite for any order over two million dong.",
+     "vi": "Lưu ý rằng sự phê duyệt của trưởng phòng giờ là điều kiện bắt buộc đối với mọi đơn hàng trên hai triệu đồng."
+    }
+   ]
+  },
+  {
+   "id": "p1-12",
+   "pack": "p1",
+   "topic": "Shipping",
+   "format": "Email",
+   "level": "B1",
+   "title": "Your Order Has Been Shipped",
+   "paras": [
+    {
+     "en": "Thank you for your order from our spring catalog. We are pleased to inform you that your items were shipped this morning and should arrive within three business days.",
+     "vi": "Cảm ơn quý khách đã đặt hàng từ catalog mùa xuân của chúng tôi. Chúng tôi vui mừng thông báo các sản phẩm của quý khách đã được gửi đi sáng nay và sẽ đến trong vòng ba ngày làm việc."
+    },
+    {
+     "en": "We work with a reliable carrier to minimize delays. Each package is labeled accurately and tracked from our warehouse to your door, so you can check its status online at any time.",
+     "vi": "Chúng tôi hợp tác với một đơn vị vận chuyển đáng tin cậy để giảm thiểu chậm trễ. Mỗi kiện hàng được dán nhãn chính xác và theo dõi từ kho đến tận nhà quý khách, nên quý khách có thể kiểm tra tình trạng trực tuyến bất cứ lúc nào."
+    },
+    {
+     "en": "Unfortunately, one item in your order, the blue desk lamp, is not currently on hand. Our inventory system shows that new supplies will be received next week, and we will fulfill the rest of your order as soon as they arrive.",
+     "vi": "Rất tiếc, một sản phẩm trong đơn hàng, chiếc đèn bàn màu xanh, hiện không có sẵn. Hệ thống quản lý kho cho thấy hàng mới sẽ về vào tuần sau, và chúng tôi sẽ giao phần còn lại của đơn hàng ngay khi hàng về."
+    },
+    {
+     "en": "Customer satisfaction is an integral part of our business. If a package is not sufficiently protected or anything arrives damaged, please contact us and we will send a replacement free of charge.",
+     "vi": "Sự hài lòng của khách hàng là phần không thể thiếu trong hoạt động kinh doanh của chúng tôi. Nếu kiện hàng không được bảo vệ đủ kỹ hoặc có món hàng bị hư hỏng, xin liên hệ chúng tôi và chúng tôi sẽ gửi hàng thay thế miễn phí."
+    }
+   ]
+  },
+  {
+   "id": "p1-13",
+   "pack": "p1",
+   "topic": "Invoices",
+   "format": "Email",
+   "level": "B1+",
+   "title": "Question About Invoice #4521",
+   "paras": [
+    {
+     "en": "Dear Accounts Department, I am writing about invoice #4521, which we received yesterday. I believe there is a mistake in the amount we were charged for the March deliveries.",
+     "vi": "Kính gửi Phòng Kế toán, tôi viết thư này về hoá đơn số 4521 mà chúng tôi nhận được hôm qua. Tôi cho rằng có sai sót trong số tiền chúng tôi bị tính cho các lần giao hàng tháng Ba."
+    },
+    {
+     "en": "According to the terms of our contract, regular customers receive a 10% discount on orders over 500 units. This discount does not appear on the invoice, and a late fee has also been imposed even though we paid the previous invoice promptly.",
+     "vi": "Theo các điều khoản trong hợp đồng, khách hàng thường xuyên được giảm giá 10% cho đơn hàng trên 500 sản phẩm. Khoản giảm giá này không có trên hoá đơn, và còn bị áp thêm phí trễ hạn dù chúng tôi đã thanh toán hoá đơn trước đúng hạn."
+    },
+    {
+     "en": "I have compiled our payment records and attached them to this e-mail. Based on these records, I estimate that we have been overcharged by about 4.2 million dong.",
+     "vi": "Tôi đã tổng hợp hồ sơ thanh toán của chúng tôi và đính kèm trong email này. Dựa trên các hồ sơ đó, tôi ước tính chúng tôi đã bị tính dư khoảng 4,2 triệu đồng."
+    },
+    {
+     "en": "We do not wish to dispute the rest of the invoice. Could you please rectify the error and send us a corrected copy? We would greatly appreciate your efficient handling of this matter.",
+     "vi": "Chúng tôi không có ý tranh chấp phần còn lại của hoá đơn. Xin quý phòng sửa lỗi và gửi cho chúng tôi bản đã điều chỉnh. Chúng tôi rất cảm kích nếu vấn đề được xử lý nhanh chóng và hiệu quả."
+    }
+   ]
+  },
+  {
+   "id": "p1-14",
+   "pack": "p1",
+   "topic": "Inventory",
+   "format": "Thông báo",
+   "level": "B1",
+   "title": "Annual Stock Count This Saturday",
+   "paras": [
+    {
+     "en": "Our annual inventory count will take place this Saturday. All warehouse staff are asked to arrive at 7 a.m. The store will close early on Friday so that the count can run without interruption.",
+     "vi": "Đợt kiểm kê hàng tồn kho hằng năm sẽ diễn ra vào thứ Bảy này. Toàn bộ nhân viên kho được yêu cầu có mặt lúc 7 giờ sáng. Cửa hàng sẽ đóng cửa sớm vào thứ Sáu để việc kiểm kê diễn ra liên tục, không bị gián đoạn."
+    },
+    {
+     "en": "Counting stock by hand used to be slow and tedious. This year, we have installed a new system: staff will simply scan each barcode, and the numbers will be updated automatically.",
+     "vi": "Đếm hàng bằng tay trước đây rất chậm và tẻ nhạt. Năm nay, chúng tôi đã lắp đặt hệ thống mới: nhân viên chỉ cần quét mã vạch của từng món, và số liệu sẽ được cập nhật tự động."
+    },
+    {
+     "en": "It is crucial that our records reflect what is actually on the shelves. If you find a discrepancy, do not add or subtract items yourself. Report it to your supervisor, who will verify the count and make any necessary adjustment.",
+     "vi": "Điều quan trọng là sổ sách phải phản ánh đúng hàng thực có trên kệ. Nếu phát hiện chênh lệch, đừng tự cộng hay trừ số lượng. Hãy báo cho người giám sát, người sẽ kiểm tra lại số đếm và thực hiện điều chỉnh cần thiết."
+    },
+    {
+     "en": "Please do not disturb the teams while they are counting. Thank you for your cooperation.",
+     "vi": "Vui lòng không làm phiền các nhóm trong lúc họ đang kiểm đếm. Cảm ơn sự hợp tác của các bạn."
+    }
+   ]
+  },
+  {
+   "id": "p1-15",
+   "pack": "p1",
+   "topic": "Banking",
+   "format": "Bài báo",
+   "level": "B1+",
+   "title": "Buying Your First Apartment",
+   "paras": [
+    {
+     "en": "For many young people, buying a first apartment means taking out a mortgage. Before you borrow money from a bank, you will need to save enough for a down payment, usually 20 to 30 percent of the price.",
+     "vi": "Với nhiều người trẻ, mua căn hộ đầu tiên đồng nghĩa với việc vay thế chấp. Trước khi vay tiền ngân hàng, bạn cần để dành đủ cho khoản trả trước, thường từ 20 đến 30 phần trăm giá nhà."
+    },
+    {
+     "en": "Banks will check your account balance and your income carefully. Some will only accept applicants whose monthly loan payments are less than half of their salary.",
+     "vi": "Ngân hàng sẽ xem xét kỹ số dư tài khoản và thu nhập của bạn. Một số ngân hàng chỉ chấp nhận người vay có khoản trả nợ hằng tháng thấp hơn một nửa tiền lương."
+    },
+    {
+     "en": "Read every document cautiously before you add your signature. Check whether payments will be deducted from your account automatically, and whether you are restricted from paying off the loan early.",
+     "vi": "Hãy đọc thận trọng mọi giấy tờ trước khi ký tên. Kiểm tra xem các khoản thanh toán có bị tự động khấu trừ từ tài khoản không, và liệu bạn có bị hạn chế trả hết khoản vay trước hạn hay không."
+    },
+    {
+     "en": "Finally, keep a record of every transaction. Some people also invest in shares that pay a dividend each year, which can help cover part of the monthly payments.",
+     "vi": "Cuối cùng, hãy lưu lại mọi giao dịch. Một số người còn đầu tư vào cổ phiếu trả cổ tức hằng năm, giúp trang trải một phần khoản trả góp hằng tháng."
+    }
+   ]
+  },
+  {
+   "id": "p1-16",
+   "pack": "p1",
+   "topic": "Accounting",
+   "format": "Bài báo",
+   "level": "B1+",
+   "title": "Why Small Businesses Need an Accountant",
+   "paras": [
+    {
+     "en": "Many small business owners try to handle accounting themselves to save money. However, as the business grows and its turnover increases, the records quickly become too complex to manage alone.",
+     "vi": "Nhiều chủ doanh nghiệp nhỏ tự làm kế toán để tiết kiệm chi phí. Tuy nhiên, khi doanh nghiệp phát triển và doanh thu tăng, sổ sách nhanh chóng trở nên quá phức tạp để tự quản lý."
+    },
+    {
+     "en": "A good accountant helps you prepare a realistic budget and reconcile your bank statements each month. This makes it easier to see which clients still have outstanding bills.",
+     "vi": "Một kế toán giỏi giúp bạn lập ngân sách thực tế và đối chiếu sao kê ngân hàng mỗi tháng. Nhờ đó, bạn dễ dàng biết khách hàng nào vẫn còn hoá đơn chưa thanh toán."
+    },
+    {
+     "en": "Without careful planning, a company can accumulate debt without noticing. An accountant can warn you early and suggest ways to build up savings or sell assets you no longer need.",
+     "vi": "Nếu không lập kế hoạch cẩn thận, công ty có thể tích luỹ nợ mà không hay biết. Kế toán có thể cảnh báo bạn sớm và đề xuất cách tích luỹ tiền tiết kiệm hoặc bán bớt tài sản không còn cần đến."
+    },
+    {
+     "en": "If your business is ever selected for a tax audit, clear records will save you time and stress. Companies that run profitably for many years usually have one thing in common: they know exactly where their money goes.",
+     "vi": "Nếu doanh nghiệp của bạn bị chọn để kiểm toán thuế, sổ sách rõ ràng sẽ giúp bạn tiết kiệm thời gian và đỡ căng thẳng. Những công ty làm ăn có lãi trong nhiều năm thường có một điểm chung: họ biết chính xác tiền của mình đi đâu."
+    }
+   ]
+  }
+ ]
+}
