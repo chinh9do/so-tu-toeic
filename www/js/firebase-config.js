@@ -5,10 +5,10 @@
 //  Để trống apiKey = chưa dùng đồng bộ (có thể dán cấu hình trực tiếp trong app thay vì sửa file này).
 // ======================================================================
 export const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyBOhEK8DxfTihzGZu6Cb640FAenO7Fm9hY",
+  authDomain: "so-tu-toeic.firebaseapp.com",
+  projectId: "so-tu-toeic",
+  storageBucket: "so-tu-toeic.firebasestorage.app",
+  messagingSenderId: "936092810757",
+  appId: "1:936092810757:web:49a87af11f53c35e56a66c"
 };
