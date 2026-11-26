@@ -2,7 +2,7 @@ import { S, saveSettings, saveMeta, backupObject, restoreBackup, wipeAll, syncGr
 import { esc, icon, $, toast, confirmSheet, sheet, fmtDate } from '../ui.js';
 import { topbar } from './common.js';
 import { listVoices, speak, ttsAvailable, onVoicesChanged } from '../tts.js';
-import { PRESETS, testAI } from '../ai.js';
+import { PRESETS, testAI, listGeminiModels } from '../ai.js';
 import { isNative, isIOS, isStandalone, prepareFile, scheduleReminder } from '../native.js';
 import { exportWorkbook } from '../excel.js';
 import { grammarCards } from '../data/grammar.js';
@@ -92,7 +92,10 @@ export function render(app) {
           <div id="ai-fields" class="stack-lg" ${preset === 'none' ? 'hidden' : ''}>
             <div class="field"><label for="ai-key">API key</label><input id="ai-key" class="input" type="password" value="${esc(st.aiKey)}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Dán API key vào đây"></div>
             <div class="field" id="ai-base-f" ${preset === 'custom' ? '' : 'hidden'}><label for="ai-base">Base URL</label><input id="ai-base" class="input" value="${esc(st.aiBaseUrl)}" autocapitalize="none" spellcheck="false" placeholder="https://…/v1"></div>
-            <div class="field"><label for="ai-model">Model</label><input id="ai-model" class="input" value="${esc(st.aiModel)}" autocapitalize="none" spellcheck="false"></div>
+            <div class="field"><label for="ai-model">Model</label>
+              <div class="row"><input id="ai-model" class="input grow" value="${esc(st.aiModel)}" autocapitalize="none" spellcheck="false" style="min-width:0">
+              <button type="button" class="btn plain sm" id="ai-models" ${preset === 'gemini' ? '' : 'hidden'} style="min-height:48px">Chọn…</button></div>
+              <span class="tiny muted" id="ai-model-hint" ${preset === 'gemini' ? '' : 'hidden'}>Nếu model đang quá tải, app tự thử lại rồi chuyển sang gemini-flash-lite-latest.</span></div>
             <div class="row"><button type="button" class="btn grow" id="ai-save">Lưu</button><button type="button" class="btn plain grow" id="ai-test">Kiểm tra</button></div>
             <div id="ai-msg"></div>
             <button type="button" class="link-btn" id="ai-help" style="align-self:flex-start">Cách lấy API key miễn phí</button>
@@ -171,6 +174,8 @@ export function render(app) {
     $('#ai-fields', root).hidden = v === 'none';
     $('#mm-f', root).hidden = v !== 'none';
     $('#ai-base-f', root).hidden = v !== 'custom';
+    $('#ai-models', root).hidden = v !== 'gemini';
+    $('#ai-model-hint', root).hidden = v !== 'gemini';
     if (PRESETS[v]) { $('#ai-model', root).value = PRESETS[v].model; if (PRESETS[v].baseUrl) $('#ai-base', root).value = PRESETS[v].baseUrl; }
     if (v === 'none') saveSettings({ aiProvider: 'none' }).then(() => toast('Đã tắt AI'));
   };
@@ -190,8 +195,33 @@ export function render(app) {
     const msg = $('#ai-msg', root);
     await saveAI();
     msg.innerHTML = '<p class="small muted row"><span class="spinner"></span> Đang kiểm tra…</p>';
-    try { const t = await testAI(); msg.innerHTML = `<p class="note green">Kết nối thành công. AI trả lời: “${esc(t.slice(0, 40))}”</p>`; }
-    catch (e) { msg.innerHTML = `<p class="note red">${esc(e.message)}</p>`; }
+    try {
+      const { text, model } = await testAI();
+      const chosen = $('#ai-model', root).value.trim();
+      const switched = model && model !== chosen;
+      msg.innerHTML = `<div class="note green stack" style="font-size:13px"><span>Kết nối thành công${model ? ` với <b>${esc(model)}</b>` : ''}. AI trả lời: “${esc(text.slice(0, 40))}”</span>
+        ${switched ? `<span>Model “${esc(chosen)}” đang quá tải nên app đã tự chuyển sang model trên. Không cần làm gì thêm — hoặc bấm để dùng luôn model này.</span><button type="button" class="btn sm" id="use-model" style="align-self:flex-start">Dùng ${esc(model)}</button>` : ''}</div>`;
+      const um = $('#use-model', root);
+      if (um) um.onclick = async () => { $('#ai-model', root).value = model; await saveAI(); toast('Đã đổi model'); um.remove(); };
+    } catch (e) {
+      msg.innerHTML = `<p class="note red">${esc(e.message)}</p>${/quá tải/.test(e.message) && presetSel.value === 'gemini' ? '<p class="tiny muted" style="margin-top:6px">Đây là lỗi tạm thời phía Google (nhiều người dùng cùng lúc), API key của bạn vẫn đúng. Thử lại sau vài phút, hoặc bấm “Chọn…” để đổi model khác.</p>' : ''}`;
+    }
+  };
+  $('#ai-models', root).onclick = async (e) => {
+    const b = e.currentTarget;
+    await saveAI();
+    if (!S.settings.aiKey) { toast('Dán API key trước'); return; }
+    b.disabled = true; b.innerHTML = '<span class="spinner"></span>';
+    try {
+      const models = await listGeminiModels();
+      if (!models.length) { toast('Không thấy model nào dùng được với key này'); return; }
+      const cur = $('#ai-model', root).value.trim();
+      const s = sheet(`<h2>Chọn model Gemini</h2>
+        <p class="tiny muted" style="line-height:1.55">Nên dùng loại có chữ <b>flash</b> (nhanh, hạn mức miễn phí cao). Bản <b>-latest</b> luôn trỏ tới phiên bản mới nhất. <b>lite</b> nhẹ hơn, ít bị quá tải hơn.</p>
+        <div class="list">${models.map((m) => `<button type="button" class="li" data-m="${esc(m.id)}"><div class="grow"><div class="t" style="font-size:15px">${esc(m.id)}</div>${m.label ? `<div class="s">${esc(m.label)}</div>` : ''}</div>${m.id === cur ? '<span class="badge known">Đang dùng</span>' : ''}</button>`).join('')}</div>`, { label: 'Chọn model' });
+      s.el.querySelectorAll('[data-m]').forEach((x) => { x.onclick = async () => { $('#ai-model', root).value = x.dataset.m; await saveAI(); s.close(); toast('Đã chọn ' + x.dataset.m + ' — bấm Kiểm tra'); }; });
+    } catch (err) { toast(err.message, { duration: 5000 }); }
+    finally { b.disabled = false; b.textContent = 'Chọn…'; }
   };
   $('#ai-help', root).onclick = () => sheet(`
     <h2>Lấy API key miễn phí</h2>
