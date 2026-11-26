@@ -1,0 +1,2 @@
+Firebase JavaScript SDK (https://github.com/firebase/firebase-js-sdk)
+Licensed under the Apache License, Version 2.0. Bundled as vendor/firebase.js (app, auth, firestore modules).

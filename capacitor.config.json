@@ -1,0 +1,13 @@
+{
+  "appId": "com.sotutoeic.app",
+  "appName": "Sổ từ TOEIC",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#3443B5"
+    }
+  }
+}

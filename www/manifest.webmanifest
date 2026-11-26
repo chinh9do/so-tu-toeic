@@ -1,0 +1,18 @@
+{
+  "name": "Sổ từ TOEIC",
+  "short_name": "Sổ từ TOEIC",
+  "description": "Sổ từ vựng TOEIC cá nhân: ôn lặp lại ngắt quãng, đọc song ngữ, ngữ pháp và từ loại.",
+  "lang": "vi",
+  "id": "./",
+  "start_url": "./#/home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F4EF",
+  "theme_color": "#F5F4EF",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
