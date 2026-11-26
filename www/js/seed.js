@@ -1,12 +1,15 @@
 // Nạp bộ từ đã chuẩn bị sẵn từ file Excel của bạn (www/data/my-vocabulary.json)
 import { S, saveWordsBulk, saveNote, saveMeta, findWordByText, noteIdFor } from './store.js';
 
-export async function seedAvailable() {
-  try { const r = await fetch('data/my-vocabulary.json'); return r.ok; } catch { return false; }
+export const SEED1 = 'data/my-vocabulary.json';
+export const PACK2 = 'data/vocab-pack-2.json';
+
+export async function seedAvailable(url = SEED1) {
+  try { const r = await fetch(url); return r.ok; } catch { return false; }
 }
 
-export async function importSeed() {
-  const r = await fetch('data/my-vocabulary.json', { cache: 'no-cache' });
+export async function importSeed(url = SEED1) {
+  const r = await fetch(url, { cache: 'no-cache' });
   if (!r.ok) throw new Error('Không tìm thấy bộ từ có sẵn (data/my-vocabulary.json)');
   const seed = await r.json();
   if (seed.app !== 'so-tu-toeic-seed' || !Array.isArray(seed.words)) throw new Error('File bộ từ có sẵn không đúng định dạng');
@@ -29,7 +32,7 @@ export async function importSeed() {
     const existing = S.notes.find((x) => x.title === n.title && x.source === seed.source);
     await saveNote({ id: existing?.id || noteIdFor(seed.source, n.title), title: n.title, rows: n.rows, source: seed.source, order: existing?.order ?? order++, created: Date.now() });
   }
-  await saveMeta({ seedImported: true });
+  await saveMeta(seed.id === 'pack2' ? { pack2Imported: true } : { seedImported: true });
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
   return { added, merged, notes: (seed.notes || []).length };
 }

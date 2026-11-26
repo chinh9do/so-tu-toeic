@@ -2,6 +2,7 @@ import { S, topicList, wordStatus, counts, renameTopic, lc } from '../store.js';
 import { esc, icon, $, $$, debounce, promptSheet, toast } from '../ui.js';
 import { tabbar, wordRow, emptyState } from './common.js';
 import { speakWord } from '../tts.js';
+import { importSeed, seedAvailable, PACK2 } from '../seed.js';
 
 // UI state survives navigation to a word and back
 const ui = { q: '', filter: 'all', open: null, scroll: 0 };
@@ -44,6 +45,11 @@ export function render(app) {
       <label class="search">${icon('search', 18, 2)}<span class="sr-only">Tìm từ</span>
         <input type="search" id="q" placeholder="Tìm từ, nghĩa hoặc câu ví dụ…" value="${esc(ui.q)}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
       </label>
+      <section class="card card-link" id="pack2" hidden style="cursor:default">
+        <span class="tile-icon green">${icon('book', 22)}</span>
+        <div class="grow stack" style="gap:2px"><span class="strong">Bộ từ mới: 28 chủ đề, 336 từ</span><span class="tiny muted">Investments → Pharmacy · phiên âm UK/US, nghĩa, ví dụ, mẹo</span></div>
+        <button type="button" class="btn sm" id="pack2-add">Thêm</button>
+      </section>
       <div class="chips" id="filters"></div>
       <div id="list" class="stack-lg"></div>
     </main>
@@ -83,7 +89,7 @@ export function render(app) {
           <a class="btn soft sm" href="#/review?topic=${encodeURIComponent(t.name)}">Ôn chủ đề</a>
           <button type="button" class="icon-btn" data-toggle="${esc(t.name)}" aria-label="${open ? 'Thu gọn' : 'Mở rộng'}">${icon(open ? 'chevU' : 'chevD', 18, 2)}</button>
         </div>
-        ${open ? t.words.map((w) => wordRow(w)).join('') : ''}
+        ${open ? `<a class="li" href="#/lessons?topic=${encodeURIComponent(t.name)}" style="min-height:48px;color:var(--primary);font-weight:600;font-size:14px">${icon('list', 18)}<span class="grow">Bài tập điền từ của bài này</span>${icon('chevR', 16, 2)}</a>` + t.words.map((w) => wordRow(w)).join('') : ''}
       </section>`;
     }).join('');
   };
@@ -93,6 +99,13 @@ export function render(app) {
   requestAnimationFrame(() => { scroller.scrollTop = ui.scroll; });
   scroller.addEventListener('scroll', () => { ui.scroll = scroller.scrollTop; }, { passive: true });
 
+  const p2 = $('#pack2', app);
+  if (!S.meta.pack2Imported && S.words.size) seedAvailable(PACK2).then((ok) => { if (ok && p2.isConnected) p2.hidden = false; });
+  $('#pack2-add', app).onclick = async (e) => {
+    const b = e.currentTarget; b.disabled = true; b.innerHTML = '<span class="spinner"></span>';
+    try { const r = await importSeed(PACK2); toast(`Đã thêm ${r.added} từ mới`); render(app); }
+    catch (err) { toast(err.message); b.disabled = false; b.textContent = 'Thêm'; }
+  };
   $('#q', app).addEventListener('input', debounce((e) => { ui.q = e.target.value; draw(); }, 150));
   $('#q', app).addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 

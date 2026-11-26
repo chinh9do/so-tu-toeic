@@ -129,6 +129,12 @@ export function render(app) {
         ${icon('chevR', 18, 2)}
       </a>` : ''}
 
+      <a class="card card-link" href="#/toeic">
+        <span class="tile-icon green">${icon('read', 22)}</span>
+        <div class="grow stack" style="gap:2px"><span class="tiny muted">Luyện đọc TOEIC</span><span class="strong" style="font-size:15px">Part 6–7 có giải thích từng câu</span><span class="tiny muted">Kèm mẹo tìm đúng chỗ chứa đáp án</span></div>
+        ${icon('chevR', 18, 2)}
+      </a>
+
       ${tip ? `
       <a class="card card-link" href="${tip.href}">
         <span class="tile-icon primary">${icon('grammar', 22)}</span>

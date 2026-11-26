@@ -433,3 +433,25 @@ mark, .hl { background: none; color: inherit; font-weight: 700; }
   #app { max-width: 520px; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
   .sheet { max-width: 520px; margin: 0 auto; }
 }
+
+/* Lesson exercises */
+.bank { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 10px 0 12px; margin: 0 0 4px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--line); }
+.bank .chip { min-height: 38px; }
+.chip.used { opacity: .45; }
+.ex-list { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 14px; }
+.ex-item::marker { color: var(--muted); font-weight: 600; }
+.ex-item { display: list-item; }
+.ex-item .q-text { margin-bottom: 6px; }
+.blank-btn { display: inline-flex; align-items: center; gap: 4px; min-width: 88px; min-height: 34px; margin: 0 3px; padding: 2px 10px; border: 0; border-bottom: 2px solid var(--primary); border-radius: 6px 6px 0 0; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: inherit; vertical-align: baseline; justify-content: center; }
+.blank-btn.active { background: var(--amber-soft); border-bottom-color: var(--amber-line); color: var(--amber-ink); box-shadow: 0 0 0 2px var(--amber) inset; }
+.blank-btn.filled { background: var(--primary-soft); }
+.blank-btn.right { background: var(--green-soft); color: var(--green-ink); border-bottom-color: var(--green); }
+.blank-btn.wrong { background: var(--red-soft); color: var(--red-ink); border-bottom-color: var(--red); }
+.opt.picked { border: 2px solid var(--primary); background: var(--primary-soft); color: var(--primary-ink); padding: 9px 15px; }
+/* Part 6/7 documents */
+.doc { display: flex; flex-direction: column; gap: 8px; }
+.doc-body { white-space: pre-line; font-size: 16px; line-height: 1.7; overflow-wrap: anywhere; }
+.doc-body.vi { font-size: 14px; line-height: 1.6; color: var(--muted-2); border-top: 1px dashed var(--line); padding-top: 8px; }
+mark.evi { background: var(--amber-soft); color: inherit; border-bottom: 2px solid var(--amber-line); font-weight: 600; border-radius: 3px; padding: 0 2px; }
+.doc-body .blank-btn { display: inline; min-width: 0; padding: 3px 8px; line-height: 2; white-space: normal; -webkit-box-decoration-break: clone; box-decoration-break: clone; text-align: left; }
+.doc-body .blank-btn .tiny { margin-right: 4px; }

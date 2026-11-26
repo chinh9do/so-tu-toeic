@@ -73,6 +73,8 @@ function hub(app) {
       <div class="list">
         ${link('#/grammar/quiz/part5', 'cards', 'TOEIC Part 5 – chọn dạng từ', `${PART5.length} câu, có giải thích`)}
         ${link('#/grammar/quiz/pos', 'grammar', 'Đoán từ loại', 'Dùng chính các từ trong sổ của bạn')}
+        ${link('#/lessons', 'list', 'Bài tập điền từ theo bài', '50 bài, mỗi bài có ô từ như sách')}
+        ${link('#/toeic', 'read', 'Luyện đọc Part 6–7', 'Có giải thích và chỉ ra chỗ chứa đáp án')}
         ${link('#/grammar/ask', 'chat', 'Hỏi AI về ngữ pháp', aiReady() ? 'Đặt câu hỏi bất kỳ' : 'Cần bật AI trong Cài đặt')}
       </div>
     </section>

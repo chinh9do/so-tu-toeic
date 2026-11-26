@@ -22,6 +22,10 @@ const ROUTES = [
   [/^\/import$/, 'import'],
   [/^\/settings$/, 'settings'],
   [/^\/sync$/, 'sync'],
+  [/^\/lessons$/, 'lessons'],
+  [/^\/lessons\/(\d+)$/, 'lessons', ['idx']],
+  [/^\/toeic$/, 'toeic'],
+  [/^\/toeic\/(.+)$/, 'toeic', ['sub']],
   [/^\/grammar$/, 'grammar'],
   [/^\/grammar\/(.+)$/, 'grammar', ['sub']],
 ];
@@ -38,6 +42,8 @@ const LOADERS = {
   import: () => import('./views/import.js'),
   settings: () => import('./views/settings.js'),
   sync: () => import('./views/sync.js'),
+  lessons: () => import('./views/lessons.js'),
+  toeic: () => import('./views/toeic.js'),
   grammar: () => import('./views/grammar.js'),
 };
 
@@ -144,7 +150,7 @@ async function boot() {
     clearTimeout(refreshTimer);
     refreshTimer = setTimeout(() => {
       const r = parseHash();
-      const safe = ['home', 'words', 'readingList', 'sync'].includes(r.name) || (r.name === 'grammar' && !r.params.sub);
+      const safe = ['home', 'words', 'readingList', 'sync'].includes(r.name) || (r.name === 'lessons' && !r.params.idx) || (r.name === 'toeic' && !r.params.sub) || (r.name === 'grammar' && !r.params.sub);
       if (safe && !hasOpenSheet() && !document.activeElement?.matches?.('input,textarea,select')) route();
     }, 500);
   });

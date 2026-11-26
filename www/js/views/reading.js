@@ -44,6 +44,7 @@ export function renderList(app) {
         <a class="icon-btn primary" href="#/reading/new" aria-label="Thêm bài đọc">${icon('plus', 20, 2.2)}</a>
       </div>
     </header>
+    <div class="seg"><span aria-current="page">Bài đọc song ngữ</span><a href="#/toeic">Part 6–7</a></div>
     <input id="pack-file" type="file" accept=".json,application/json" class="sr-only">
     <section class="card card-link" id="pack-card" hidden style="cursor:default">
       <span class="tile-icon primary">${icon('read', 22)}</span>

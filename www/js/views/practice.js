@@ -65,7 +65,9 @@ export function render(app, _p, query) {
       </div>
       <div class="chips" style="margin:0 -12px;padding:0 12px">
         ${MODES.map(([k, l]) => `<button type="button" class="chip" data-mode="${k}" aria-pressed="${k === mode}">${l}</button>`).join('')}
+        <a class="chip" href="#/lessons">Bài tập theo bài</a>
         <a class="chip" href="#/grammar/quiz/part5">TOEIC Part 5</a>
+        <a class="chip" href="#/toeic">Part 6–7</a>
         <a class="chip" href="#/grammar/quiz/pos">Đoán từ loại</a>
       </div>
     </header>`;
