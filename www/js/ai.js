@@ -23,17 +23,29 @@ async function withTimeout(promiseFn, ms = 30000) {
   finally { clearTimeout(t); }
 }
 
-function explainHttp(status, body) {
+function explainHttp(status, body, model = S.settings.aiModel) {
   const msg = (body && (body.error?.message || body.message)) || '';
   if (status === 400 && /api key/i.test(msg)) return 'API key không hợp lệ. Kiểm tra lại trong Cài đặt › AI.';
   if (status === 401 || status === 403) return 'API key không hợp lệ hoặc chưa được cấp quyền.';
-  if (status === 404) return 'Không tìm thấy model “' + S.settings.aiModel + '”. Đổi tên model trong Cài đặt › AI.';
-  if (status === 429) return 'Đã chạm giới hạn miễn phí (quá nhiều yêu cầu). Đợi một lúc rồi thử lại.';
+  if (status === 404) return 'Không tìm thấy model “' + model + '”. Đổi tên model trong Cài đặt › AI.';
+  if (status === 429) return 'Đã chạm giới hạn miễn phí (quá nhiều yêu cầu). Đợi khoảng 1 phút rồi thử lại.';
+  if (status === 503 || status === 502 || status === 500 || status === 504) return 'Máy chủ AI đang quá tải (lỗi ' + status + ') — không phải do API key của bạn. Thử lại sau ít phút, hoặc đổi model trong Cài đặt › AI.';
   return `AI báo lỗi ${status}${msg ? ': ' + msg.slice(0, 160) : ''}`;
 }
+function httpError(status, body, model) {
+  const e = new Error(explainHttp(status, body, model));
+  e.status = status;
+  e.retryable = [500, 502, 503, 504].includes(status);
+  return e;
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function callGemini(prompt, { json = false, temperature = 0.3 } = {}) {
-  const model = (S.settings.aiModel || 'gemini-flash-latest').trim();
+// Gemini models to fall back to when the chosen one is overloaded (aliases always point to a current model)
+const GEMINI_FALLBACKS = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
+let preferredModel = null, preferredUntil = 0;
+export let lastModel = null; // model that actually answered the last request
+
+async function callGeminiModel(model, prompt, { json = false, temperature = 0.3 } = {}) {
   return withTimeout(async (signal) => {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
@@ -47,12 +59,38 @@ async function callGemini(prompt, { json = false, temperature = 0.3 } = {}) {
     });
     let body = null;
     try { body = await r.json(); } catch {}
-    if (!r.ok) throw new Error(explainHttp(r.status, body));
+    if (!r.ok) throw httpError(r.status, body, model);
     const parts = body?.candidates?.[0]?.content?.parts || [];
     const text = parts.map((p) => p.text || '').join('').trim();
     if (!text) throw new Error(body?.promptFeedback?.blockReason ? 'AI từ chối trả lời yêu cầu này' : 'AI không trả về nội dung');
     return text;
   });
+}
+
+// Retry overloaded models (503…) with a short backoff, then try a lighter fallback model
+async function callGemini(prompt, opts = {}) {
+  const chosen = (S.settings.aiModel || 'gemini-flash-latest').trim();
+  let order = [chosen, ...GEMINI_FALLBACKS.filter((m) => m !== chosen)];
+  if (preferredModel && Date.now() < preferredUntil) order = [preferredModel, ...order.filter((m) => m !== preferredModel)];
+  let firstErr = null;
+  for (const [mi, model] of order.entries()) {
+    for (let attempt = 0; attempt < (mi === 0 ? 3 : 2); attempt++) {
+      try {
+        const text = await callGeminiModel(model, prompt, opts);
+        lastModel = model;
+        if (model !== chosen) { preferredModel = model; preferredUntil = Date.now() + 10 * 60000; }
+        else if (preferredModel === chosen) preferredModel = null;
+        return text;
+      } catch (e) {
+        firstErr ||= e;
+        if (e.retryable) { await sleep(attempt === 0 ? 1200 : 3500); continue; }
+        if (e.status === 404 && mi > 0) break;  // fallback alias not available for this key → skip it
+        if (e.status === 429 && mi === 0) break; // quota on this model → the fallback has its own quota
+        throw e;                                 // wrong key, blocked prompt… → retrying won't help
+      }
+    }
+  }
+  throw firstErr || new Error('AI không phản hồi');
 }
 
 async function callOpenAICompat(prompt, { json = false, temperature = 0.3 } = {}) {
@@ -74,7 +112,7 @@ async function callOpenAICompat(prompt, { json = false, temperature = 0.3 } = {}
     });
     let body = null;
     try { body = await r.json(); } catch {}
-    if (!r.ok) throw new Error(explainHttp(r.status, body));
+    if (!r.ok) throw httpError(r.status, body, S.settings.aiModel);
     const text = body?.choices?.[0]?.message?.content?.trim();
     if (!text) throw new Error('AI không trả về nội dung');
     return text;
@@ -84,7 +122,11 @@ async function callOpenAICompat(prompt, { json = false, temperature = 0.3 } = {}
 export async function askText(prompt, opts = {}) {
   if (!online()) throw new Error('Đang offline — cần mạng để dùng AI');
   if (!aiReady()) throw new Error('Chưa bật AI. Vào Cài đặt › Trợ lý AI để nhập API key miễn phí.');
-  return S.settings.aiProvider === 'gemini' ? callGemini(prompt, opts) : callOpenAICompat(prompt, opts);
+  if (S.settings.aiProvider === 'gemini') return callGemini(prompt, opts);
+  for (let attempt = 0; ; attempt++) {
+    try { return await callOpenAICompat(prompt, opts); }
+    catch (e) { if (!e.retryable || attempt >= 2) throw e; await sleep(attempt === 0 ? 1200 : 3500); }
+  }
 }
 
 export function parseJSONLoose(text) {
@@ -184,6 +226,25 @@ export async function quickMeaningVi(word) {
 }
 
 export async function testAI() {
-  const t = await askText('Trả lời đúng một từ: "OK"', { temperature: 0 });
-  return t;
+  lastModel = null;
+  const text = await askText('Trả lời đúng một từ: "OK"', { temperature: 0 });
+  return { text, model: S.settings.aiProvider === 'gemini' ? lastModel : S.settings.aiModel };
+}
+
+// Danh sách model Gemini mà API key này dùng được (để chọn khi model mặc định quá tải)
+export async function listGeminiModels() {
+  if (!online()) throw new Error('Đang offline');
+  return withTimeout(async (signal) => {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { signal, headers: { 'x-goog-api-key': S.settings.aiKey.trim() } });
+    let body = null;
+    try { body = await r.json(); } catch {}
+    if (!r.ok) throw httpError(r.status, body);
+    const skip = /embed|tts|image|imagen|live|audio|robotics|aqa|veo|learnlm|computer-use|native/i;
+    return (body.models || [])
+      .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map((m) => ({ id: String(m.name).replace(/^models\//, ''), label: m.displayName || '' }))
+      .filter((m) => /gemini|gemma/i.test(m.id) && !skip.test(m.id))
+      .sort((a, b) => score(b.id) - score(a.id) || a.id.localeCompare(b.id));
+  }, 15000);
+  function score(id) { return (/latest$/.test(id) ? 4 : 0) + (/flash/.test(id) ? 2 : 0) + (/lite/.test(id) ? 1 : 0) - (/preview|exp/.test(id) ? 2 : 0); }
 }
