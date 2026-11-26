@@ -11,22 +11,82 @@ const findReading = (id) => allReadings().find((r) => r.id === id);
 let viewMode = 'both';
 
 /* ---------- List ---------- */
+const PACK_URL = 'data/readings-pack-1.json';
+let listFilter = 'all';
+
+// Nhập gói bài đọc (.json). Bài trùng id được cập nhật, không bị nhân đôi.
+export async function importReadingPack(obj) {
+  const list = Array.isArray(obj) ? obj : obj && Array.isArray(obj.readings) ? obj.readings : null;
+  if (!list) throw new Error('File không phải gói bài đọc của Sổ từ TOEIC');
+  let added = 0, updated = 0;
+  for (const raw of list) {
+    const paras = (raw.paras || []).map((p) => ({ en: String(p.en || '').trim(), vi: String(p.vi || '').trim() })).filter((p) => p.en);
+    if (!raw.title || !paras.length) continue;
+    const id = String(raw.id || 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+    const exists = S.readings.find((r) => r.id === id);
+    await saveReading({ id, title: String(raw.title).trim(), topic: String(raw.topic || '').trim(), level: String(raw.level || ''), format: String(raw.format || ''), pack: raw.pack || obj.id || '', paras, created: exists?.created || Date.now() });
+    exists ? updated++ : added++;
+  }
+  if (!added && !updated) throw new Error('Không có bài đọc hợp lệ trong file');
+  return { added, updated };
+}
+
 export function renderList(app) {
   const items = allReadings();
   const done = new Set(S.meta.readDone);
+  const shown = items.filter((r) => listFilter === 'all' || (listFilter === 'done') === done.has(r.id));
+  const label = (r) => String(r.id).startsWith('b-') ? '' : r.pack ? 'Gói bài đọc' : 'Bài của bạn';
   app.innerHTML = `<div class="screen"><main class="scroll">
     <header class="page-head" style="align-items:center">
       <div class="stack" style="gap:2px"><h1>Bài đọc song ngữ</h1><span class="meta">${items.length} bài · ${items.filter((r) => done.has(r.id)).length} đã đọc</span></div>
-      <a class="icon-btn primary" href="#/reading/new" aria-label="Thêm bài đọc">${icon('plus', 20, 2.2)}</a>
+      <div class="row">
+        <label class="icon-btn boxed" for="pack-file" aria-label="Nhập gói bài đọc (.json)" style="cursor:pointer">${icon('upload', 20)}</label>
+        <a class="icon-btn primary" href="#/reading/new" aria-label="Thêm bài đọc">${icon('plus', 20, 2.2)}</a>
+      </div>
     </header>
-    <div class="list">${items.map((r) => `
+    <input id="pack-file" type="file" accept=".json,application/json" class="sr-only">
+    <section class="card card-link" id="pack-card" hidden style="cursor:default">
+      <span class="tile-icon primary">${icon('read', 22)}</span>
+      <div class="grow stack" style="gap:2px"><span class="strong" id="pack-name">Gói bài đọc có sẵn</span><span class="tiny muted" id="pack-sub"></span></div>
+      <button type="button" class="btn sm" id="pack-add">Thêm</button>
+    </section>
+    <div class="chips">${[['all', 'Tất cả'], ['todo', 'Chưa đọc'], ['done', 'Đã đọc']].map(([k, l]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${listFilter === k}">${l}</button>`).join('')}</div>
+    ${shown.length ? `<div class="list">${shown.map((r) => `
       <a class="li" href="#/reading/${esc(r.id)}">
         <span class="tile-icon ${done.has(r.id) ? 'green' : 'amber'}" style="width:40px;height:40px">${icon(done.has(r.id) ? 'check' : 'read', 20)}</span>
-        <div class="grow"><div class="t" style="font-size:15px">${esc(r.title)}</div><div class="s">${esc([r.topic, r.level, r.builtin === false || !String(r.id).startsWith('b-') ? 'Bài của bạn' : ''].filter(Boolean).join(' · '))}</div></div>
+        <div class="grow"><div class="t" style="font-size:15px">${esc(r.title)}</div><div class="s">${esc([r.topic, r.format, r.level, label(r)].filter(Boolean).join(' · '))}</div></div>
         ${icon('chevR', 18, 2)}
-      </a>`).join('')}</div>
-    <p class="tiny muted">Mẹo: dán bài báo, email hay đề TOEIC vào “Thêm bài đọc” — app tách đoạn và dịch song ngữ (cần mạng).</p>
+      </a>`).join('')}</div>` : emptyState({ title: listFilter === 'done' ? 'Chưa đọc xong bài nào' : 'Bạn đã đọc hết rồi!', body: listFilter === 'done' ? 'Mở một bài và bấm “Đánh dấu đã đọc” ở cuối bài.' : 'Thêm bài mới bằng nút + hoặc nhập gói bài đọc.' })}
+    <p class="tiny muted">Mẹo: dán bài báo, email hay đề TOEIC vào “Thêm bài đọc” — app tách đoạn và dịch song ngữ (cần mạng). Nút tải lên nhập gói bài đọc dạng .json.</p>
   </main>${tabbar('reading')}</div>`;
+
+  const root = $('.screen', app);
+  root.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { listFilter = b.dataset.f; renderList(app); }; });
+  $('#pack-file', root).onchange = async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const r = await importReadingPack(JSON.parse(await f.text()));
+      toast(r.added ? `Đã thêm ${r.added} bài đọc${r.updated ? `, cập nhật ${r.updated} bài` : ''}` : `Các bài này đã có — đã cập nhật ${r.updated} bài`);
+      renderList(app);
+    } catch (err) { toast(err instanceof SyntaxError ? 'File .json bị lỗi định dạng' : err.message, { duration: 5000 }); }
+  };
+  // Gói bài đọc kèm theo app: hiện nút “Thêm” nếu còn bài chưa có
+  fetch(PACK_URL).then((res) => (res.ok ? res.json() : null)).then((pack) => {
+    if (!pack || !root.isConnected) return;
+    const have = new Set(S.readings.map((r) => r.id));
+    const missing = pack.readings.filter((r) => !have.has(r.id));
+    if (!missing.length) return;
+    $('#pack-name', root).textContent = pack.name || 'Gói bài đọc có sẵn';
+    $('#pack-sub', root).textContent = `${missing.length} bài mới · song ngữ, dùng từ vựng trong sổ của bạn`;
+    $('#pack-card', root).hidden = false;
+    $('#pack-add', root).onclick = async (e) => {
+      const b = e.currentTarget; b.disabled = true; b.innerHTML = '<span class="spinner"></span>';
+      try { const r = await importReadingPack(pack); toast(`Đã thêm ${r.added} bài đọc`); renderList(app); }
+      catch (err) { toast(err.message); b.disabled = false; b.textContent = 'Thêm'; }
+    };
+  }).catch(() => {});
 }
 
 /* ---------- Tokenizing ---------- */
@@ -89,7 +149,7 @@ export function renderReader(app, { id }) {
     const idx = deckIndex();
     const missingVi = r.paras.some((p) => !p.vi);
     app.innerHTML = `<div class="screen paper no-tabbar">
-      ${topbar({ sub: [r.topic, r.level].filter(Boolean).join(' · '), right: `<button type="button" class="btn soft sm" id="listen" style="min-height:40px">${icon('play', 14)} Nghe ${S.settings.accent === 'us' ? 'US' : 'UK'}</button>` })}
+      ${topbar({ sub: [r.topic, r.format, r.level].filter(Boolean).join(' · '), right: `<button type="button" class="btn soft sm" id="listen" style="min-height:40px">${icon('play', 14)} Nghe ${S.settings.accent === 'us' ? 'US' : 'UK'}</button>` })}
       <div style="padding:0 16px 8px;flex-shrink:0"><div class="seg">
         <button type="button" data-v="both" aria-pressed="${viewMode === 'both'}">Song ngữ</button>
         <button type="button" data-v="en" aria-pressed="${viewMode === 'en'}">Chỉ tiếng Anh</button>
@@ -271,7 +331,7 @@ export function renderEdit(app, { id }) {
       id: existing?.id || 'r' + Date.now().toString(36),
       title: $('#r-title', root).value.trim() || en[0].split(/\s+/).slice(0, 6).join(' ') + '…',
       topic: $('#r-topic', root).value.trim(), level: $('#r-level', root).value,
-      paras: en.map((t, i) => ({ en: t, vi: vi[i] || '' })), created: existing?.created || Date.now(),
+      paras: en.map((t, i) => ({ en: t, vi: vi[i] || '' })), created: existing?.created || Date.now(), format: existing?.format || '', pack: existing?.pack || '',
     };
     await saveReading(r);
     toast('Đã lưu bài đọc');
