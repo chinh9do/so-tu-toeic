@@ -3,6 +3,7 @@ const VERSION = 'sotu-v1.0.0';
 const SHELL = [
   'css/app.css',
   'data/my-vocabulary.json',
+  'data/readings-pack-1.json',
   'icons/apple-touch-icon.png',
   'icons/favicon-48.png',
   'icons/icon-192.png',
