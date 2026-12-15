@@ -1,4 +1,4 @@
-import { S, saveSettings, saveMeta, backupObject, restoreBackup, wipeAll, syncGrammarCards } from '../store.js';
+import { S, todayGoal, saveSettings, saveMeta, backupObject, restoreBackup, wipeAll, syncGrammarCards } from '../store.js';
 import { esc, icon, $, toast, confirmSheet, sheet, fmtDate } from '../ui.js';
 import { topbar } from './common.js';
 import { listVoices, speak, ttsAvailable, onVoicesChanged } from '../tts.js';
@@ -49,6 +49,16 @@ export function render(app) {
         <div class="list">
           ${toggle('autoSpeak', 'Tự đọc từ khi hiện thẻ', 'Thẻ Anh→Việt và Nghe tự phát âm')}
           ${toggle('realAudio', 'Ưu tiên giọng thu âm thật', 'Dùng file âm thanh từ từ điển khi có mạng')}
+        </div>
+      </section>
+
+      <section class="stack">
+        <h2 class="sec-label">Mục tiêu ngày & chuỗi</h2>
+        <div class="list">
+          <div class="switch-row"><span class="stack" style="gap:2px"><label for="n-dailyGoal">Số thẻ mỗi ngày để giữ chuỗi</label><span class="tiny muted">Ôn đủ số thẻ này là tính 1 ngày, dù còn thẻ đến hạn</span></span>
+            <input id="n-dailyGoal" data-num="dailyGoal" class="input" type="number" inputmode="numeric" min="10" max="200" value="${st.dailyGoal}" style="width:90px;text-align:center"></div>
+          <div class="pills" style="padding:4px 16px 12px">${[20, 30, 40, 50].map((n) => `<button type="button" class="chip" data-goal="${n}" aria-pressed="${Number(st.dailyGoal) === n}">${n} thẻ</button>`).join('')}</div>
+          ${toggle('streakFreeze', 'Cho phép nghỉ 1 ngày mỗi tuần', 'Bỏ lỡ 1 ngày trong 7 ngày vẫn giữ chuỗi')}
         </div>
       </section>
 
@@ -145,6 +155,18 @@ export function render(app) {
       const v = Math.max(+inp.min, Math.min(+inp.max, Math.round(Number(inp.value) || 0)));
       inp.value = v; saveSettings({ [inp.dataset.num]: v });
     };
+  });
+  root.querySelectorAll('[data-goal]').forEach((b) => { b.onclick = async () => {
+    const v = Number(b.dataset.goal);
+    const before = todayGoal();
+    await saveSettings({ dailyGoal: v });
+    $('#n-dailyGoal', root).value = v;
+    root.querySelectorAll('[data-goal]').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.goal) === v)));
+    toast(before.met && v > before.goal ? `Mục tiêu ${v} thẻ/ngày áp dụng từ ngày mai (hôm nay bạn đã đạt rồi)` : `Mục tiêu mới: ${v} thẻ/ngày`, { duration: 4000 });
+  }; });
+  $('#n-dailyGoal', root).addEventListener('change', (e) => {
+    const v = Number(e.target.value);
+    root.querySelectorAll('[data-goal]').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.goal) === v)));
   });
   $('#retention', root).onchange = (e) => saveSettings({ retention: Number(e.target.value) });
 

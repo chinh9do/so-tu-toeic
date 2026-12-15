@@ -9,6 +9,8 @@ export const DEFAULTS = {
   rate: 0.9,
   autoSpeak: true,
   realAudio: true,         // prefer recorded audio from the dictionary when online
+  dailyGoal: 30,           // số thẻ cần ôn mỗi ngày để giữ chuỗi
+  streakFreeze: true,      // cho phép nghỉ 1 ngày mỗi 7 ngày mà không mất chuỗi
   newPerDay: 15,
   maxReviews: 150,
   retention: 0.9,
@@ -56,15 +58,32 @@ export async function loadAll() {
   S.meta = { ...metaDefaults(), ...(kvMap.meta || {}) };
   S.local = { ...localDefaults(), ...(kvMap.local || {}) };
   srs.initScheduler(S.settings.retention);
+  // Mục tiêu ngày chỉ áp dụng từ hôm bật tính năng; những ngày trước đó vẫn tính theo quy tắc cũ (có ôn là được)
+  if (!Array.isArray(S.meta.goalHistory) || !S.meta.goalHistory.length) {
+    S.meta.goalHistory = [{ from: dayKey(), goal: S.settings.dailyGoal }];
+    await db.put('kv', { key: 'meta', value: S.meta });
+  }
 }
 
 // Settings that follow the user across devices (AI key, voices, reminders stay on each device)
-export const SYNCED_SETTINGS = ['accent', 'rate', 'autoSpeak', 'realAudio', 'newPerDay', 'maxReviews', 'retention', 'grammarCards', 'grammarNewPerDay'];
+export const SYNCED_SETTINGS = ['accent', 'rate', 'autoSpeak', 'realAudio', 'newPerDay', 'maxReviews', 'retention', 'grammarCards', 'grammarNewPerDay', 'dailyGoal', 'streakFreeze'];
+export const GOAL_MIN = 10, GOAL_MAX = 200;
 
 export async function saveSettings(patch, { fromSync = false } = {}) {
+  const goalBefore = 'dailyGoal' in patch && !fromSync ? { goal: S.settings.dailyGoal, met: todayGoal().met } : null;
   Object.assign(S.settings, patch);
   await db.put('kv', { key: 'settings', value: S.settings });
   if ('retention' in patch) srs.initScheduler(S.settings.retention);
+  if (goalBefore) {
+    // ghi lại mục tiêu theo ngày để đổi mục tiêu không làm sai các ngày đã qua.
+    // Nâng mục tiêu khi hôm nay đã đạt → áp dụng từ ngày mai, không làm mất ngày hôm nay.
+    const today = dayKey();
+    const from = goalBefore.met && S.settings.dailyGoal > goalBefore.goal ? dayKey(startOfDay() + DAY + 3600e3) : today;
+    const h = (S.meta.goalHistory || []).filter((e) => e.from < today);
+    if (from !== today) h.push({ from: today, goal: goalForDay(today) ?? goalBefore.goal });
+    h.push({ from, goal: S.settings.dailyGoal });
+    S.meta.goalHistory = h.sort((a, b) => (a.from < b.from ? -1 : 1));
+  }
   if (!fromSync && Object.keys(patch).some((k) => SYNCED_SETTINGS.includes(k))) { S.meta.updated = Date.now(); await db.put('kv', { key: 'meta', value: S.meta }); dirty('state/meta'); }
 }
 export async function saveMeta(patch, { fromSync = false } = {}) {
@@ -264,22 +283,94 @@ export function reviewsDoneToday() {
   return S.logs.filter((l) => l.ts >= t0 && !l.wasNew).length;
 }
 
+/* ---------- Mục tiêu ngày & chuỗi ngày ---------- */
+// Số thẻ KHÁC NHAU đã chấm trong mỗi ngày (chấm lại cùng một thẻ không tính thêm)
+function cardsByDay() {
+  const m = new Map();
+  for (const l of S.logs) {
+    const k = dayKey(l.ts);
+    if (!m.has(k)) m.set(k, new Set());
+    m.get(k).add(l.cardId);
+  }
+  return m;
+}
+// Lượt ôn sớm nhất (S.logs không phải lúc nào cũng xếp theo thời gian)
+function firstLogTs() {
+  let min = Date.now();
+  for (const l of S.logs) if (l.ts < min) min = l.ts;
+  return min;
+}
+// Mục tiêu áp dụng cho một ngày (null = ngày trước khi có tính năng mục tiêu)
+export function goalForDay(day) {
+  let g = null;
+  for (const e of S.meta.goalHistory || []) if (e.from <= day) g = e.goal;
+  return g;
+}
+function dayMet(day, byDay) {
+  const n = byDay.get(day)?.size || 0;
+  if (!n) return false;
+  const g = goalForDay(day);
+  if (g == null) return true;
+  return n >= g || (S.meta.clearedDays || []).includes(day);
+}
+
+export function todayGoal() {
+  const byDay = cardsByDay();
+  const today = dayKey();
+  const done = byDay.get(today)?.size || 0;
+  const goal = goalForDay(today) ?? S.settings.dailyGoal;
+  return { done, goal, met: dayMet(today, byDay), left: Math.max(0, goal - done) };
+}
+
+// Đánh dấu hôm nay đã ôn hết mọi thẻ có thể ôn (không đủ thẻ để đạt mục tiêu)
+export async function markTodayCleared() {
+  const today = dayKey();
+  if ((S.meta.clearedDays || []).includes(today)) return;
+  await saveMeta({ clearedDays: [...(S.meta.clearedDays || []), today].sort().slice(-60) });
+}
+
+// Chuỗi ngày đạt mục tiêu. Hôm nay chưa đạt thì chuỗi vẫn tính đến hôm qua.
+// Ngày nghỉ (streakFreeze): bỏ lỡ 1 ngày mà ngày trước đó có đạt, tối đa 1 lần trong 7 ngày.
 export function streak() {
-  const days = new Set(S.logs.map((l) => dayKey(l.ts)));
-  let n = 0;
-  let t = Date.now();
-  if (!days.has(dayKey(t))) t -= DAY; // today not done yet — streak still alive from yesterday
-  while (days.has(dayKey(t))) { n++; t -= DAY; }
-  return { days: n, today: days.has(dayKey()) };
+  const byDay = cardsByDay();
+  const met = (t) => dayMet(dayKey(t), byDay);
+  const freeze = !!S.settings.streakFreeze;
+  const todayMet = met(Date.now());
+  let n = 0, t = startOfDay(), step = 0, lastFreeze = -Infinity;
+  const frozen = [];
+  if (!todayMet) t -= DAY;
+  const earliest = startOfDay(firstLogTs());
+  while (t >= earliest) {
+    if (met(t)) n++;
+    else if (freeze && step - lastFreeze >= 7 && t - DAY >= earliest && met(t - DAY)) { frozen.push(dayKey(t)); lastFreeze = step; }
+    else break;
+    t -= DAY; step++;
+  }
+  return { days: n, today: todayMet, frozen };
+}
+
+export function bestStreak() {
+  if (!S.logs.length) return 0;
+  const byDay = cardsByDay();
+  const end = startOfDay();
+  let best = 0, run = 0, i = 0, lastFreeze = -Infinity;
+  for (let t = startOfDay(firstLogTs()); t <= end; t += DAY, i++) {
+    if (dayMet(dayKey(t), byDay)) { run++; best = Math.max(best, run); }
+    else if (t === end) { /* hôm nay chưa xong — chưa tính là bỏ lỡ */ }
+    else if (S.settings.streakFreeze && run > 0 && i - lastFreeze >= 7 && dayMet(dayKey(t + DAY), byDay)) lastFreeze = i;
+    else run = 0;
+  }
+  return Math.max(best, streak().days);
 }
 
 export function last7Days() {
+  const byDay = cardsByDay();
   const out = [];
   const names = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
   for (let i = 6; i >= 0; i--) {
     const t = startOfDay(Date.now() - i * DAY);
-    const n = S.logs.filter((l) => l.ts >= t && l.ts < t + DAY).length;
-    out.push({ label: i === 0 ? 'Nay' : names[new Date(t).getDay()], n, today: i === 0 });
+    const k = dayKey(t);
+    out.push({ label: i === 0 ? 'Nay' : names[new Date(t).getDay()], n: byDay.get(k)?.size || 0, met: dayMet(k, byDay), today: i === 0 });
   }
   return out;
 }

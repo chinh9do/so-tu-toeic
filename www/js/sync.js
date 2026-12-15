@@ -235,7 +235,9 @@ async function applyRemote(col, docs) {
         const order = [...(m.topicOrder || [])];
         for (const t of S.meta.topicOrder || []) if (!order.includes(t)) order.push(t);
         const readDone = [...new Set([...(m.readDone || []), ...(S.meta.readDone || [])])];
-        Object.assign(S.meta, m, { topicOrder: order, readDone, lastBackup: S.meta.lastBackup });
+        const clearedDays = [...new Set([...(m.clearedDays || []), ...(S.meta.clearedDays || [])])].sort().slice(-60);
+        Object.assign(S.meta, m, { topicOrder: order, readDone, clearedDays, lastBackup: S.meta.lastBackup });
+        if (!Array.isArray(S.meta.goalHistory) || !S.meta.goalHistory.length) S.meta.goalHistory = [{ from: dayOfTs(Date.now()), goal: S.settings.dailyGoal }];
         ops.push({ store: 'kv', op: 'put', value: { key: 'meta', value: S.meta } });
         const sp = {};
         for (const k of SYNCED_SETTINGS) if (k in settings && settings[k] !== S.settings[k]) sp[k] = settings[k];

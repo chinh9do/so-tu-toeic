@@ -216,7 +216,7 @@ svg { flex-shrink: 0; }
 .bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; height: 70px; }
 .bars .col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
 .bars .bar { width: 100%; background: var(--primary-tint); border-radius: 6px; min-height: 4px; }
-.bars .bar.today { background: var(--primary); }
+.bars .bar.today { outline: 2px solid var(--primary); outline-offset: 1px; }
 .bars .d { font-size: 11px; color: var(--muted); }
 .bars .d.today { color: var(--ink); font-weight: 600; }
 .progress { height: 6px; background: var(--track); border-radius: 999px; overflow: hidden; }
@@ -455,3 +455,11 @@ mark, .hl { background: none; color: inherit; font-weight: 700; }
 mark.evi { background: var(--amber-soft); color: inherit; border-bottom: 2px solid var(--amber-line); font-weight: 600; border-radius: 3px; padding: 0 2px; }
 .doc-body .blank-btn { display: inline; min-width: 0; padding: 3px 8px; line-height: 2; white-space: normal; -webkit-box-decoration-break: clone; box-decoration-break: clone; text-align: left; }
 .doc-body .blank-btn .tiny { margin-right: 4px; }
+
+/* Mục tiêu ngày & chuỗi */
+.streak.off { background: var(--track); color: var(--muted-2); }
+.goalbar { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.22); overflow: hidden; }
+.goalbar > span { display: block; height: 100%; border-radius: 999px; background: var(--amber); transition: width .3s ease; }
+.btn.hero-ghost { background: rgba(255,255,255,0.16); color: #fff; }
+.bars .bar.met { background: var(--primary); }
+.goal-chip { display: inline-flex; align-items: center; gap: 4px; }

@@ -1,4 +1,4 @@
-import { S, counts, streak, last7Days, dueBuckets, topicList, wordStatus } from '../store.js';
+import { S, counts, streak, bestStreak, todayGoal, last7Days, dueBuckets, topicList, wordStatus, saveSettings } from '../store.js';
 import { esc, icon, fmtWeekday, dayKey, seededPick } from '../ui.js';
 import { tabbar } from './common.js';
 import { BUILTIN_READINGS } from '../data/readings.js';
@@ -10,7 +10,12 @@ import { toast, $ } from '../ui.js';
 export function render(app) {
   const c = counts();
   const st = streak();
+  const best = bestStreak();
+  const g = todayGoal();
   const b = dueBuckets();
+  const goalPct = Math.min(100, Math.round((g.done / Math.max(1, g.goal)) * 100));
+  // nhiều thẻ tồn: gợi ý giảm từ mới thay vì để thẻ tồn chồng chất
+  const backlog = b.reviewsTotal > Math.max(2 * g.goal, 60) && S.settings.newPerDay > 5;
   const freshWords = b.fresh.filter((x) => x.kind === 'word').length;
   const freshGrammar = b.fresh.filter((x) => x.kind === 'grammar').length;
   const total = b.reviews.length + b.fresh.length;
@@ -48,10 +53,10 @@ export function render(app) {
       <header class="page-head">
         <div class="stack" style="gap:2px">
           <span class="meta">${esc(fmtWeekday())}</span>
-          <h1 style="font-size:24px;white-space:nowrap">${total ? 'Hôm nay ôn gì?' : empty ? 'Chào bạn' : 'Xong việc hôm nay'}</h1>
+          <h1 style="font-size:24px;white-space:nowrap">${empty ? 'Chào bạn' : g.met ? 'Giỏi lắm hôm nay!' : 'Hôm nay ôn gì?'}</h1>
         </div>
         <div class="row" style="gap:6px">
-          <span class="streak" title="Chuỗi ngày học" aria-label="Chuỗi ${st.days} ngày học">${icon('flame', 16, 1.9)} ${st.days}</span>
+          <span class="streak ${st.today ? '' : 'off'}" title="Chuỗi ${st.days} ngày · kỷ lục ${best} ngày${st.today ? '' : ' · hôm nay chưa đạt mục tiêu'}" aria-label="Chuỗi ${st.days} ngày học${st.today ? '' : ', hôm nay chưa đạt mục tiêu'}">${icon('flame', 16, 1.9)} ${st.days}</span>
           <a class="icon-btn boxed" href="#/sync" aria-label="Đồng bộ đám mây" id="cloud">${icon('cloud', 20)}</a>
           <a class="icon-btn boxed" href="#/settings" aria-label="Cài đặt">${icon('settings', 20)}</a>
         </div>
@@ -69,20 +74,30 @@ export function render(app) {
       <section class="hero">
         <div class="row between" style="align-items:flex-end">
           <div class="stack" style="gap:4px">
-            <span class="small" style="opacity:.88">Đến hạn ôn hôm nay</span>
-            <span class="big">${total} <small>thẻ</small></span>
+            <span class="small" style="opacity:.88">${g.met ? 'Đã giữ chuỗi hôm nay' : 'Mục tiêu hôm nay'}</span>
+            <span class="big">${g.done}<small> / ${g.goal} thẻ</small></span>
           </div>
-          <span class="small" style="opacity:.88">${total ? '≈ ' + minutes + ' phút' : ''}</span>
+          <span class="small" style="opacity:.88;text-align:right">${g.met ? `${icon('check', 16, 2.4, 'style="display:inline;vertical-align:-3px"')} Chuỗi ${st.days} ngày` : `Còn ${g.left} thẻ<br>≈ ${Math.max(1, Math.round(g.left * 0.3))} phút`}</span>
         </div>
+        <div class="goalbar" role="progressbar" aria-valuemin="0" aria-valuemax="${g.goal}" aria-valuenow="${Math.min(g.done, g.goal)}" aria-label="Tiến độ mục tiêu ngày"><span style="width:${goalPct}%"></span></div>
         <div class="row wrap" style="gap:8px">
-          <span class="pill">${b.reviews.length} ôn lại</span>
+          <span class="pill">${b.reviewsTotal} đến hạn</span>
           <span class="pill">${freshWords} từ mới</span>
           ${freshGrammar ? `<span class="pill">${freshGrammar} ngữ pháp</span>` : ''}
           ${c.flagged ? `<span class="pill">${c.flagged} gắn cờ</span>` : ''}
         </div>
-        ${total ? `<a class="btn amber lg block" href="#/review">Bắt đầu ôn tập ${icon('chevR', 18, 2)}</a>`
-          : `<a class="btn amber lg block" href="#/practice">Luyện tập thêm ${icon('chevR', 18, 2)}</a>`}
+        ${!g.met && total ? `<a class="btn amber lg block" href="#/review">Ôn để giữ chuỗi ${icon('chevR', 18, 2)}</a>`
+          : !g.met ? `<a class="btn amber lg block" href="#/review?extra=${Math.min(50, Math.max(10, g.left))}">Học thêm ${Math.min(50, Math.max(10, g.left))} từ mới ${icon('chevR', 18, 2)}</a>`
+          : total ? `<a class="btn hero-ghost lg block" href="#/review">Ôn thêm (còn ${total} thẻ) ${icon('chevR', 18, 2)}</a>`
+          : `<a class="btn hero-ghost lg block" href="#/practice">Luyện tập thêm ${icon('chevR', 18, 2)}</a>`}
       </section>
+
+      ${backlog ? `
+      <section class="card pad stack" style="border-color:var(--amber-line)">
+        <span class="strong">Thẻ tồn đang nhiều (${b.reviewsTotal} thẻ đến hạn)</span>
+        <p class="small" style="line-height:1.55">Đạt ${g.goal} thẻ là đủ giữ chuỗi. Nhưng thẻ để lâu sẽ khó nhớ hơn, và mỗi từ mới hôm nay sinh thêm thẻ ôn những ngày sau. Tạm giảm từ mới vài ngày, đến khi thẻ tồn dưới ${Math.max(2 * g.goal, 60)}, là cách nhanh nhất để nhẹ lại.</p>
+        <button type="button" class="btn soft" id="cut-new">Giảm từ mới còn 5/ngày (đang ${S.settings.newPerDay})</button>
+      </section>` : ''}
 
       <section class="card pad stack-lg">
         <div class="stat-grid">
@@ -94,10 +109,11 @@ export function render(app) {
           <span style="width:${learnedPct}%;background:var(--green)"></span><span style="width:${learningPct}%;background:var(--amber)"></span>
         </div>
         <div class="stack">
-          <span class="tiny muted">7 ngày qua · số thẻ đã ôn</span>
+          <span class="tiny muted">7 ngày qua · cột đậm = đạt mục tiêu</span>
           <div class="bars">
-            ${days.map((d) => `<div class="col" title="${d.n} thẻ"><div class="bar ${d.today ? 'today' : ''}" style="height:${Math.max(6, Math.round((d.n / maxN) * 52))}px"></div><span class="d ${d.today ? 'today' : ''}">${d.label}</span></div>`).join('')}
+            ${days.map((d) => `<div class="col" title="${d.n} thẻ${d.met ? ' · đạt mục tiêu' : ''}"><div class="bar ${d.met ? 'met' : ''} ${d.today ? 'today' : ''}" style="height:${Math.max(6, Math.round((d.n / maxN) * 52))}px"></div><span class="d ${d.today ? 'today' : ''}">${d.label}</span></div>`).join('')}
           </div>
+          <span class="tiny muted">Chuỗi hiện tại ${st.days} ngày · kỷ lục ${best} ngày${st.frozen.length ? ` · đã dùng ngày nghỉ ${st.frozen.map((k) => k.slice(8) + '/' + k.slice(5, 7)).join(', ')}` : ''}</span>
         </div>
       </section>
 
@@ -157,6 +173,9 @@ export function render(app) {
   };
   paint();
   const off = sync.onStatus(() => { if (cloud.isConnected) paint(); });
+
+  const cut = $('#cut-new', app);
+  if (cut) cut.onclick = async () => { await saveSettings({ newPerDay: 5 }); toast('Đã giảm còn 5 từ mới/ngày — đổi lại trong Cài đặt khi thẻ tồn đã vơi'); render(app); };
 
   const seedBtn = $('#seed', app);
   if (seedBtn) {

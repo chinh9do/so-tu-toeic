@@ -1,4 +1,4 @@
-import { S, dueBuckets, saveCard, addLog, removeLog, saveMeta, UNCATEGORIZED } from '../store.js';
+import { S, dueBuckets, saveCard, addLog, removeLog, saveMeta, todayGoal, streak, markTodayCleared, UNCATEGORIZED } from '../store.js';
 import { esc, icon, $, fmtInterval, toast } from '../ui.js';
 import { preview, rate, State } from '../srs.js';
 import { speakWord, stop as stopSpeech } from '../tts.js';
@@ -44,12 +44,19 @@ export function render(app, _params, query) {
         <div class="row wrap tiny muted" style="gap:12px">
           <span><b style="color:var(--primary)">${countLeft('new')}</b> mới</span>
           <span><b style="color:var(--amber-ink)">${countLeft('rev')}</b> ôn lại</span>
+          <span id="goalnow">${goalText()}</span>
           ${titleBits ? `<span>${esc(titleBits)}</span>` : ''}
         </div>
       </header>
       <main class="review-main">${inner}</main>
       <footer class="review-foot">${foot}</footer>
     </div>`;
+
+  function goalText() {
+    const g = todayGoal();
+    return g.met ? `<b style="color:var(--green-ink)">Đạt mục tiêu ${g.done}/${g.goal}</b>` : `Mục tiêu <b>${g.done}/${g.goal}</b>`;
+  }
+  function refreshGoal() { const el = $('#goalnow', app); if (el) el.innerHTML = goalText(); }
 
   function countLeft(type) {
     let n = 0;
@@ -112,8 +119,17 @@ export function render(app, _params, query) {
   }
 
   function drawDone() {
-    const more = dueBuckets({ kind, topic, extraNew: extra + 10 });
+    const g0 = todayGoal();
+    const need = g0.met ? 10 : Math.min(50, Math.max(10, g0.left));
+    const more = dueBuckets({ kind, topic, extraNew: extra + need });
     const canMore = (kind !== 'grammar') && more.freshWordsAvailable > 0;
+    const nothingLeft = more.reviewsTotal === 0 && more.freshWordsAvailable === 0;
+    // không còn thẻ nào để ôn mà chưa đủ mục tiêu → hôm nay vẫn được tính vào chuỗi
+    if (!g0.met && nothingLeft && g0.done > 0 && kind === 'all' && !topic) markTodayCleared().then(() => { if (sess.pos >= sess.queue.length) drawDone(); });
+    const g = todayGoal();
+    const goalLine = g.met
+      ? `<p class="note green" style="font-size:14px">Đã đạt mục tiêu hôm nay (${g.done}/${g.goal} thẻ) · chuỗi ${streak().days} ngày.</p>`
+      : `<p class="note amber" style="font-size:14px">Còn ${g.left} thẻ nữa để giữ chuỗi hôm nay (${g.done}/${g.goal}).</p>`;
     const pct = sess.done ? Math.round((sess.good / sess.done) * 100) : 0;
     const q = (o) => '#/review?' + new URLSearchParams({ ...(kind !== 'all' ? { kind } : {}), ...(topic ? { topic } : {}), ...o }).toString();
     app.innerHTML = shell(`
@@ -121,8 +137,9 @@ export function render(app, _params, query) {
         <span class="tile-icon green" style="width:72px;height:72px;border-radius:50%">${icon('check', 36, 2.2)}</span>
         <h2>${sess.done ? 'Xong phiên ôn!' : 'Không còn thẻ đến hạn'}</h2>
         <p class="small">${sess.done ? `Bạn đã ôn ${sess.done} thẻ, nhớ tốt ${pct}%.` : topic ? `Chủ đề “${esc(topic)}” chưa có thẻ cần ôn lúc này.` : 'Quay lại sau để ôn tiếp, hoặc học thêm từ mới.'}</p>
+        ${goalLine}
       </div>`, `
-      ${canMore ? `<a class="btn lg block" href="${q({ extra: String(extra + 10), t: String(Date.now()) })}">Học thêm 10 từ mới</a>` : ''}
+      ${canMore ? `<a class="btn lg block" href="${q({ extra: String(extra + need), t: String(Date.now()) })}">${g.met ? 'Học thêm 10 từ mới' : `Học thêm ${need} từ mới để đạt mục tiêu`}</a>` : ''}
       <a class="btn plain block" href="#/practice${topic ? '?topic=' + encodeURIComponent(topic) : ''}">Luyện tập trắc nghiệm</a>
       <a class="btn plain block" href="#/home">Về trang chủ</a>`);
     const u = $('#undo', app); if (u) u.onclick = doUndo;
@@ -158,9 +175,14 @@ export function render(app, _params, query) {
     const nextCard = sess.queue[sess.pos];
     if (nextCard) speakIfNeeded(nextCard, 'show');
     try {
+      const before = todayGoal().met;
       await saveCard(next);
       const log = await addLog({ cardId: card.id, kind: card.kind, rating: r, ts: now, wasNew, state: next.fsrs.state });
       prevUndo.logId = log.id;
+      refreshGoal();
+      if (sess.pos >= sess.queue.length) drawDone(); // màn kết thúc vẽ trước khi lượt cuối được lưu → vẽ lại
+      const g = todayGoal();
+      if (!before && g.met) toast(`Đạt mục tiêu ${g.goal} thẻ — chuỗi ${streak().days} ngày! Dừng ở đây hay ôn tiếp đều được.`, { duration: 5000 });
     } catch (e) { toast('Không lưu được tiến độ: ' + e.message); }
   }
 
@@ -177,6 +199,7 @@ export function render(app, _params, query) {
     try {
       await saveCard(u.before);
       if (u.logId != null) await removeLog(u.logId);
+      refreshGoal();
       toast('Đã hoàn tác');
     } catch (e) { toast(e.message); }
   }
